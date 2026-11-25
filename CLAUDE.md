@@ -14,6 +14,8 @@ Thus each file change is immediately live. Do not copy the files to the plasmoid
 
 ## Commands
 
+Development packages (compilers, `-devel` headers, linters and other code checks, packaging tools) are in the Fedora toolbox `dev`, not on the host. Run commands that need them with `toolbox run -c dev <command>`; it keeps the current directory. If a development package or tool is missing, install it in the toolbox (`toolbox run -c dev sudo dnf install <package>`), not on the host. `plasmawindowed` and `plasmoidviewer` need the running Plasma session, so they stay on the host.
+
 Preview the applet in a window (the fastest way to see a change):
 
 ```bash
@@ -27,10 +29,10 @@ plasmawindowed com.magazine.stratus
 journalctl --user --since "-2min" | grep -i plasmawindowed
 ```
 
-Check the syntax and the types statically (the binary is at `/usr/lib64/qt6/bin/qmllint`):
+Check the syntax and the types statically. `qmllint` is in the toolbox, at `/usr/lib64/qt6/bin/qmllint`. The toolbox has no Plasma or Kirigami QML modules, so point it at the host's, which the toolbox sees under `/run/host`:
 
 ```bash
-qmllint -I /usr/lib64/qt6/qml contents/ui/*.qml contents/config/config.qml
+toolbox run -c dev /usr/lib64/qt6/bin/qmllint -I /run/host/usr/lib64/qt6/qml contents/ui/*.qml contents/config/config.qml
 ```
 
 `unqualified` warnings are expected and are not defects: they come from the use of the `root` and
